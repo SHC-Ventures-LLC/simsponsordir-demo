@@ -1,0 +1,19 @@
+{
+  "id": "/simsponsordir-demo/",
+  "name": "SIM Sponsor Directory (demo)",
+  "short_name": "SIM Sponsors",
+  "description": "Member access to the SIM Sponsor Directory.",
+  "start_url": "/simsponsordir-demo/",
+  "scope": "/simsponsordir-demo/",
+  "display": "standalone",
+  "background_color": "#f3f6f8",
+  "theme_color": "#12344a",
+  "icons": [
+    {
+      "src": "/simsponsordir-demo/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
