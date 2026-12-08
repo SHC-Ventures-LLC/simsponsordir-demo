@@ -1,0 +1,50 @@
+name: Bug report
+description: Report something that is broken or behaving incorrectly
+title: "[Bug]: "
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What is broken? Include steps to reproduce, expected vs. actual behavior, and any error output.
+      placeholder: |
+        Steps to reproduce:
+        1. ...
+        2. ...
+
+        Expected: ...
+        Actual: ...
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance Criteria
+      description: What must be true for this bug to be considered fixed?
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: effort
+    attributes:
+      label: Effort Estimate
+      description: Rough sizing to help with planning.
+      options:
+        - "XS (< 2 hrs)"
+        - "S (half day)"
+        - "M (1-2 days)"
+        - "L (3-5 days)"
+        - "XL (> 1 week, consider splitting)"
+    validations:
+      required: true

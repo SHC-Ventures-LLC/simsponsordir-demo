@@ -1,0 +1,44 @@
+name: Chore
+description: Non-feature work — tech debt, tooling, docs, maintenance
+title: "[Chore]: "
+labels: ["type:chore"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What needs to be done and why?
+      placeholder: Describe the task and the motivation for doing it now.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance Criteria
+      description: What must be true for this to be considered done?
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: effort
+    attributes:
+      label: Effort Estimate
+      description: Rough sizing to help with planning.
+      options:
+        - "XS (< 2 hrs)"
+        - "S (half day)"
+        - "M (1-2 days)"
+        - "L (3-5 days)"
+        - "XL (> 1 week, consider splitting)"
+    validations:
+      required: true
