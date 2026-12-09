@@ -1,0 +1,58 @@
+name: Bob Agent
+
+on:
+  issue_comment:
+    types: [created]
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  should-run:
+    # Skip the job, and the runner it would start, unless the event can trigger
+    # the agent. Every issue comment used to spin up a runner just to say no.
+    if: >-
+      (github.event_name == 'issues' && github.event.label.name == 'status:ready-for-agent') ||
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@bob') &&
+       contains(github.event.issue.labels.*.name, 'status:ready-for-agent'))
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+      issue-number: ${{ steps.check.outputs.issue-number }}
+    steps:
+      - id: check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          LABEL_NAME: ${{ github.event.label.name }}
+          # toJson produces a standard JSON array (e.g. ["status:ready-for-agent","bug"]).
+          # The grep below matches the JSON-quoted token '"status:ready-for-agent"'
+          # (including the double quotes) so that a superset label such as
+          # "xstatus:ready-for-agent" or "status:ready-for-agent-v2" cannot trigger
+          # a false positive. Keep the toJson() and the quoted grep pattern in sync.
+          ISSUE_LABELS: ${{ toJson(github.event.issue.labels.*.name) }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          run=false
+          if [ "$EVENT_NAME" = "issue_comment" ]; then
+            if echo "$COMMENT_BODY" | grep -q "@bob" && echo "$ISSUE_LABELS" | grep -qF '"status:ready-for-agent"'; then
+              run=true
+            fi
+          elif [ "$EVENT_NAME" = "issues" ] && [ "$LABEL_NAME" = "status:ready-for-agent" ]; then
+            run=true
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "issue-number=$ISSUE_NUMBER" >> "$GITHUB_OUTPUT"
+
+  agent:
+    needs: should-run
+    if: needs.should-run.outputs.run == 'true'
+    uses: SHC-Ventures-LLC/shc-dev-standard/.github/workflows/bob-agent-reusable.yml@main
+    with:
+      issue-number: ${{ fromJson(needs.should-run.outputs.issue-number) }}
+    secrets:
+      BOBSHELL_API_KEY: ${{ secrets.BOBSHELL_API_KEY }}
